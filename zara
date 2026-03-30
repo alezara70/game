@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Vocabulary Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap');
+
+  :root {
+    --green: #2d9e6b;
+    --green-light: #e8f7f1;
+    --orange: #f07d3e;
+    --orange-light: #fef0e8;
+    --red: #e05252;
+    --red-light: #fdeaea;
+    --blue: #4a90d9;
+    --blue-light: #eaf3fc;
+    --yellow: #f5c842;
+    --yellow-light: #fef9e3;
+    --gray: #f4f4f0;
+    --text: #2c2c2c;
+    --muted: #7a7a7a;
+    --border: #e0ddd8;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #faf9f6;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--green);
+    color: white;
+    padding: 1.5rem 2rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(45,158,107,0.3);
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+
+  .progress-wrap {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: white;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: #eeece8;
+    padding: 6px;
+    border-radius: 16px;
+    margin: 1.5rem 1.5rem 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: white;
+    color: var(--green);
+    box-shadow: var(--shadow);
+  }
+
+  .section { display: none; padding: 1.5rem; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--green);
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+
+  .section-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .badge-pts { background: var(--green-light); color: var(--green); }
+  .badge-time { background: var(--orange-light); color: var(--orange); }
+
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 0.9rem;
+    transition: border-color 0.2s;
+  }
+
+  .card.correct { border-color: var(--green); background: var(--green-light); }
+  .card.wrong { border-color: var(--red); background: var(--red-light); }
+
+  .question-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    line-height: 1.5;
+  }
+
+  .radio-group { display: flex; gap: 1rem; }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .radio-group input[type=radio] { accent-color: var(--green); width: 16px; height: 16px; }
+
+  input[type=text], textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--gray);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-top: 4px;
+  }
+
+  input[type=text]:focus, textarea:focus { border-color: var(--green); background: white; }
+  input.correct-input { border-color: var(--green) !important; background: var(--green-light) !important; }
+  input.wrong-input { border-color: var(--red) !important; background: var(--red-light) !important; }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .inline-input {
+    display: inline-block;
+    width: 150px;
+    padding: 4px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    background: var(--gray);
+    outline: none;
+    vertical-align: middle;
+    margin: 0 4px;
+    transition: border-color 0.2s;
+  }
+  .inline-input:focus { border-color: var(--green); background: white; }
+  .inline-input.correct-input { border-color: var(--green); background: var(--green-light); }
+  .inline-input.wrong-input { border-color: var(--red); background: var(--red-light); }
+
+  .btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { background: #238a5a; transform: translateY(-1px); }
+  .btn-secondary { background: var(--gray); color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; }
+
+  .feedback {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: var(--green-light); color: var(--green); border: 1.5px solid var(--green); }
+  .feedback.bad { background: var(--red-light); color: var(--red); border: 1.5px solid var(--red); }
+  .feedback.neutral { background: var(--blue-light); color: var(--blue); border: 1.5px solid var(--blue); }
+
+  .correction { font-size: 0.82rem; color: var(--red); margin-top: 5px; font-weight: 600; }
+
+  /* SORT IT - word bank */
+  .word-bank {
+    background: var(--yellow-light);
+    border: 1.5px dashed var(--yellow);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+  .word-bank-title { font-size: 0.78rem; font-weight: 700; color: #b08c1a; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .word-chip {
+    display: inline-block;
+    margin: 3px;
+    padding: 5px 12px;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: grab;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .word-chip:hover { border-color: var(--green); color: var(--green); }
+  .word-chip.dragging { opacity: 0.3; }
+
+  .sort-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
+  .sort-cat {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    min-height: 100px;
+  }
+  .sort-cat-title { font-size: 0.82rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .sort-drop { min-height: 60px; border: 1.5px dashed var(--border); border-radius: 10px; padding: 5px; transition: background 0.2s; }
+  .sort-drop.over { background: var(--green-light); border-color: var(--green); }
+
+  /* Recipe */
+  .recipe-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    margin-bottom: 0.9rem;
+  }
+  .recipe-title { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: var(--orange); margin-bottom: 4px; font-weight: 400; }
+  .recipe-hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+
+  /* Mystery */
+  .clue-box {
+    background: var(--blue-light);
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: #1a5fa0;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  /* Score */
+  .score-big {
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+  .score-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 4rem;
+    color: var(--green);
+    line-height: 1;
+    font-weight: 400;
+  }
+  .score-label { font-size: 1rem; color: var(--muted); margin-top: 6px; }
+  .score-emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+  .score-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  .score-table td { padding: 9px 12px; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+  .score-table td:last-child { text-align: right; font-weight: 700; color: var(--green); }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.4rem; }
+    .sort-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .hint-text { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍴 Food Vocabulary Quiz</h1>
+  <p>Work in pairs &nbsp;·&nbsp; ~60 minutes &nbsp;·&nbsp; Total: 100 points</p>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('warm')">1 · Warm-up</button>
+  <button class="tab" onclick="showTab('sort')">2 · Sort it!</button>
+  <button class="tab" onclick="showTab('fill')">3 · Fill gaps</button>
+  <button class="tab" onclick="showTab('recipe')">4 · Recipes</button>
+  <button class="tab" onclick="showTab('mystery')">5 · Mystery</button>
+  <button class="tab" onclick="showTab('score')">🏆 Score</button>
+</div>
+
+<!-- ===== SECTION 1: TRUE/FALSE ===== -->
+<div class="section active" id="tab-warm">
+  <p class="section-title">True or False?</p>
+  <div class="section-meta">
+    <span class="badge badge-pts">10 points</span>
+    <span class="badge badge-time">⏱ ~8 minutes</span>
+    <span style="font-size:0.82rem;color:var(--muted);">Read each statement. Decide: True or False? Correct the false ones.</span>
+  </div>
+  <div id="tf-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="checkTF()">Check answers ✓</button>
+    <button class="btn btn-secondary" onclick="resetTF()">Reset</button>
+  </div>
+  <div class="feedback" id="tf-feedback"></div>
+</div>
+
+<!-- ===== SECTION 2: SORT IT ===== -->
+<div class="section" id="tab-sort">
+  <p class="section-title">Sort it!</p>
+  <div class="section-meta">
+    <span class="badge badge-pts">15 points</span>
+    <span class="badge badge-time">⏱ ~10 minutes</span>
+    <span style="font-size:0.82rem;color:var(--muted);">Drag each word into the correct category.</span>
+  </div>
+  <div class="word-bank">
+    <div class="word-bank-title">Words to sort 👇</div>
+    <div id="sort-wordbank"></div>
+  </div>
+  <div class="sort-grid" id="sort-categories"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="checkSort()">Check answers ✓</button>
+    <button class="btn btn-secondary" onclick="resetSort()">Reset</button>
+  </div>
+  <div class="feedback" id="sort-feedback"></div>
+</div>
+
+<!-- ===== SECTION 3: FILL THE GAPS ===== -->
+<div class="section" id="tab-fill">
+  <p class="section-title">Fill in the gaps</p>
+  <div class="section-meta">
+    <span class="badge badge-pts">20 points</span>
+    <span class="badge badge-time">⏱ ~12 minutes</span>
+    <span style="font-size:0.82rem;color:var(--muted);">Complete each sentence with the correct food word.</span>
+  </div>
+  <div id="fill-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="checkFill()">Check answers ✓</button>
+    <button class="btn btn-secondary" onclick="resetFill()">Reset</button>
+  </div>
+  <div class="feedback" id="fill-feedback"></div>
+</div>
+
+<!-- ===== SECTION 4: RECIPE CHALLENGE ===== -->
+<div class="section" id="tab-recipe">
+  <p class="section-title">Recipe challenge</p>
+  <div class="section-meta">
+    <span class="badge badge-pts">25 points</span>
+    <span class="badge badge-time">⏱ ~15 minutes</span>
+    <span style="font-size:0.82rem;color:var(--muted);">Write the ingredients for each dish. Discuss with your partner!</span>
+  </div>
+
+  <div class="word-bank">
+    <div class="word-bank-title">💡 Word bank (not all words are needed!)</div>
+    <div style="font-size:0.85rem;color:#7a6a20;line-height:2;">
+      rice · salmon · tuna · cucumber · avocado · seaweed · soy bean · ginger · wasabi · nori ·
+      tomato · mozzarella · wheat flour · basil · olive oil · garlic · onion · oregano · yeast · salt ·
+      strawberry · apple · orange · melon · lemon · watermelon · grapes · banana · kiwi · mint · sugar · pear
+    </div>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🍣 Sushi</div>
+    <div class="recipe-hint">Write at least 5 ingredients:</div>
+    <textarea id="sushi-ans" placeholder="e.g. rice, salmon, cucumber, ..."></textarea>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-title">🍕 Pizza Margherita</div>
+    <div class="recipe-hint">Write at least 5 ingredients:</div>
+    <textarea id="pizza-ans" placeholder="e.g. wheat flour, tomato, ..."></textarea>
+  </div>
+  <div class="recipe-card">
+    <div class="recipe-title">🍓 Fruit salad (Macedonia)</div>
+    <div class="recipe-hint">Write at least 5 fruits or other ingredients:</div>
+    <textarea id="macedonia-ans" placeholder="e.g. strawberry, apple, ..."></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="checkRecipe()">Check answers ✓</button>
+  </div>
+  <div class="feedback" id="recipe-feedback"></div>
+</div>
+
+<!-- ===== SECTION 5: MYSTERY FOOD ===== -->
+<div class="section" id="tab-mystery">
+  <p class="section-title">Mystery food!</p>
+  <div class="section-meta">
+    <span class="badge badge-pts">30 points</span>
+    <span class="badge badge-time">⏱ ~12 minutes</span>
+    <span style="font-size:0.82rem;color:var(--muted);">Read the clue and guess the food word.</span>
+  </div>
+  <div id="mystery-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="checkMystery()">Check answers ✓</button>
+    <button class="btn btn-secondary" onclick="resetMystery()">Reset</button>
+  </div>
+  <div class="feedback" id="mystery-feedback"></div>
+</div>
+
+<!-- ===== SCORE ===== -->
+<div class="section" id="tab-score">
+  <div class="score-big">
+    <div class="score-emoji" id="score-emoji">🌱</div>
+    <div class="score-number" id="score-num">0</div>
+    <div style="font-size:1.1rem;color:var(--muted);margin:4px 0;">/ 100 points</div>
+    <div class="score-label" id="score-msg">Complete all activities to see your final score!</div>
+  </div>
+  <table class="score-table">
+    <tr><td>Activity 1 — True or False</td><td id="s1">—</td></tr>
+    <tr><td>Activity 2 — Sort it!</td><td id="s2">—</td></tr>
+    <tr><td>Activity 3 — Fill in the gaps</td><td id="s3">—</td></tr>
+    <tr><td>Activity 4 — Recipe challenge</td><td id="s4">—</td></tr>
+    <tr><td>Activity 5 — Mystery food</td><td id="s5">—</td></tr>
+  </table>
+  <div class="btn-row" style="margin-top:1.5rem;justify-content:center;">
+    <button class="btn btn-secondary" onclick="resetAll()">Start over</button>
+  </div>
+</div>
+
+<script>
+const scores = { tf:0, sort:0, fill:0, recipe:0, mystery:0 };
+
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  refreshScore();
+}
+
+function refreshScore() {
+  const total = Object.values(scores).reduce((a,b)=>a+b,0);
+  document.getElementById('progress-bar').style.width = Math.min(total, 100) + '%';
+  document.getElementById('score-num').textContent = total;
+  document.getElementById('s1').textContent = scores.tf + '/10';
+  document.getElementById('s2').textContent = scores.sort + '/15';
+  document.getElementById('s3').textContent = scores.fill + '/20';
+  document.getElementById('s4').textContent = scores.recipe + '/25';
+  document.getElementById('s5').textContent = scores.mystery + '/30';
+  const emojis = ['🌱','🌿','🌾','🍀','⭐','🌟','🏆'];
+  document.getElementById('score-emoji').textContent = emojis[Math.floor(total/17)] || '🏆';
+  const msgs = ['Complete all activities to see your final score!','Keep going! You can do it! 💪','Good start! Keep going!','Almost halfway there!','Good job! More than halfway!','Excellent work! Almost there!','⭐ Amazing! Top score!'];
+  document.getElementById('score-msg').textContent = msgs[Math.floor(total/17)] || '⭐ Fantastic work!';
+}
+
+// ── TRUE / FALSE ──
+const tfData = [
+  { q:"A blackberry is a type of cereal.", a:false, fix:"A blackberry is a fruit." },
+  { q:"Basil, oregano and mint are all herbs.", a:true },
+  { q:"Salmon and tuna are shellfish.", a:false, fix:"Salmon and tuna are fish." },
+  { q:"Lentils and chickpeas are pulses (vegetables).", a:true },
+  { q:"Saffron and cinnamon are spices.", a:true },
+  { q:"A courgette is a fruit because it has seeds inside.", a:false, fix:"A courgette is a vegetable in cooking." },
+  { q:"Hazelnut, walnut and almond are all nuts.", a:true },
+  { q:"Squid and octopus are crustaceans.", a:false, fix:"Squid and octopus are molluscs." },
+  { q:"Wheat, rye and spelt are cereals.", a:true },
+  { q:"A pomegranate is a vegetable.", a:false, fix:"A pomegranate is a fruit." },
+];
+
+function buildTF() {
+  const c = document.getElementById('tf-container');
+  c.innerHTML = '';
+  tfData.forEach((item, i) => {
+    c.innerHTML += `<div class="card" id="tf-card-${i}">
+      <div class="question-text">${i+1}. ${item.q}</div>
+      <div class="radio-group">
+        <label><input type="radio" name="tf${i}" value="true"> ✅ True</label>
+        <label><input type="radio" name="tf${i}" value="false"> ❌ False</label>
+      </div>
+    </div>`;
+  });
+}
+
+function checkTF() {
+  let pts = 0;
+  tfData.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="tf${i}"]:checked`);
+    const card = document.getElementById('tf-card-' + i);
+    card.classList.remove('correct','wrong');
+    const old = card.querySelector('.correction');
+    if(old) old.remove();
+    if(sel && sel.value === String(item.a)) {
+      pts++;
+      card.classList.add('correct');
+    } else {
+      card.classList.add('wrong');
+      const corr = document.createElement('div');
+      corr.className = 'correction';
+      corr.textContent = '→ ' + (item.a ? 'True' : 'False') + (item.fix ? ': ' + item.fix : '');
+      card.appendChild(corr);
+    }
+  });
+  scores.tf = pts;
+  showFeedback('tf-feedback', pts, 10);
+  refreshScore();
+}
+
+function resetTF() {
+  scores.tf = 0;
+  buildTF();
+  const f = document.getElementById('tf-feedback');
+  f.classList.remove('show','good','bad','neutral');
+  refreshScore();
+}
+
+buildTF();
+
+// ── SORT IT ──
+const sortWords = [
+  {w:'raspberry', cat:'Fruit & nuts'}, {w:'leek', cat:'Vegetables'},
+  {w:'cod', cat:'Fish & seafood'}, {w:'rosemary', cat:'Herbs & spices'},
+  {w:'barley', cat:'Cereals'}, {w:'blueberry', cat:'Fruit & nuts'},
+  {w:'cauliflower', cat:'Vegetables'}, {w:'mussels', cat:'Fish & seafood'},
+  {w:'thyme', cat:'Herbs & spices'}, {w:'oats', cat:'Cereals'},
+  {w:'mango', cat:'Fruit & nuts'}, {w:'radish', cat:'Vegetables'},
+  {w:'lobster', cat:'Fish & seafood'}, {w:'saffron', cat:'Herbs & spices'},
+  {w:'rye', cat:'Cereals'},
+];
+const sortCats = ['Fruit & nuts','Vegetables','Fish & seafood','Herbs & spices','Cereals'];
+const sortIcons = {'Fruit & nuts':'🍓','Vegetables':'🥦','Fish & seafood':'🐟','Herbs & spices':'🌿','Cereals':'🌾'};
+let sortAnswers = {};
+
+function buildSort() {
+  sortAnswers = {};
+  const wb = document.getElementById('sort-wordbank');
+  wb.innerHTML = '';
+  const shuffled = [...sortWords].sort(() => Math.random()-0.5);
+  shuffled.forEach(item => {
+    const el = document.createElement('span');
+    el.className = 'word-chip';
+    el.textContent = item.w;
+    el.draggable = true;
+    el.dataset.word = item.w;
+    el.addEventListener('dragstart', e => { e.dataTransfer.setData('word', item.w); el.classList.add('dragging'); });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    wb.appendChild(el);
+  });
+  const grid = document.getElementById('sort-categories');
+  grid.innerHTML = '';
+  sortCats.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'sort-cat';
+    div.innerHTML = `<div class="sort-cat-title">${sortIcons[cat]} ${cat}</div><div class="sort-drop" id="drop-${cat.replace(/[^a-z]/gi,'')}"></div>`;
+    grid.appendChild(div);
+    const dz = div.querySelector('.sort-drop');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      const word = e.dataTransfer.getData('word');
+      dz.classList.remove('over');
+      const original = document.querySelector(`.word-chip[data-word="${word}"]`);
+      if(original) original.remove();
+      const chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.style.background = '#f0faf6';
+      chip.textContent = word;
+      chip.draggable = true;
+      chip.dataset.word = word;
+      chip.addEventListener('dragstart', ev => { ev.dataTransfer.setData('word', word); chip.classList.add('dragging'); });
+      chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+      dz.appendChild(chip);
+      sortAnswers[word] = cat;
+    });
+  });
+}
+
+function checkSort() {
+  let correct = 0;
+  sortWords.forEach(item => { if(sortAnswers[item.w] === item.cat) correct++; });
+  const pts = Math.round(correct * 15 / sortWords.length);
+  scores.sort = pts;
+  showFeedback('sort-feedback', correct, sortWords.length, pts, 15);
+  refreshScore();
+}
+
+function resetSort() {
+  scores.sort = 0;
+  buildSort();
+  const f = document.getElementById('sort-feedback');
+  f.classList.remove('show','good','bad','neutral');
+  refreshScore();
+}
+
+buildSort();
+
+// ── FILL THE GAPS ──
+const fillData = [
+  { before:"I love putting fresh ", after:" on my pizza — it smells amazing!", answer:"basil", hint:"herb" },
+  { before:"Sushi is traditionally made with ", after:", fish and seaweed.", answer:"rice", hint:"cereal" },
+  { before:"A ", after:" is a small red fruit, often eaten with cream. It's very popular in summer.", answer:"strawberry", hint:"fruit" },
+  { before:"To make hummus you need ", after:", olive oil, garlic and lemon.", answer:"chickpeas", hint:"pulse" },
+  { before:"The chef added ", after:" and nutmeg to the sauce for extra flavour.", answer:"cinnamon", hint:"spice" },
+  { before:"I ordered grilled ", after:" with lemon — it's my favourite fish!", answer:"swordfish", hint:"fish" },
+  { before:"My mum always puts ", after:" and garlic in the tomato sauce.", answer:"onion", hint:"vegetable" },
+  { before:"", after:" is a bright red spice used in paella and Indian cooking. It's very expensive.", answer:"saffron", hint:"spice" },
+  { before:"Bread is made with ", after:" flour, water, salt and yeast.", answer:"wheat", hint:"cereal" },
+  { before:"The fruit salad had ", after:", orange, melon and banana in it.", answer:"strawberry", hint:"fruit" },
+];
+
+function buildFill() {
+  const c = document.getElementById('fill-container');
+  c.innerHTML = '';
+  fillData.forEach((item, i) => {
+    c.innerHTML += `<div class="card" id="fill-card-${i}">
+      <div class="question-text">${i+1}. ${item.before}<input type="text" class="inline-input" id="fill-${i}" placeholder="${item.hint}...">${item.after}</div>
+    </div>`;
+  });
+}
+
+function checkFill() {
+  let pts = 0;
+  fillData.forEach((item, i) => {
+    const inp = document.getElementById('fill-' + i);
+    const val = inp.value.trim().toLowerCase();
+    const accepted = [item.answer];
+    if(i === 9) accepted.push('apple','orange','melon','banana','kiwi','grapes','pear','watermelon');
+    inp.classList.remove('correct-input','wrong-input');
+    const card = document.getElementById('fill-card-' + i);
+    const old = card.querySelector('.correction');
+    if(old) old.remove();
+    if(accepted.includes(val)) {
+      pts++;
+      inp.classList.add('correct-input');
+    } else {
+      inp.classList.add('wrong-input');
+      const corr = document.createElement('div');
+      corr.className = 'correction';
+      corr.textContent = '→ ' + item.answer;
+      card.appendChild(corr);
+    }
+  });
+  const scaled = Math.round(pts * 20 / fillData.length);
+  scores.fill = scaled;
+  showFeedback('fill-feedback', pts, fillData.length, scaled, 20);
+  refreshScore();
+}
+
+function resetFill() {
+  scores.fill = 0;
+  buildFill();
+  const f = document.getElementById('fill-feedback');
+  f.classList.remove('show','good','bad','neutral');
+  refreshScore();
+}
+
+buildFill();
+
+// ── RECIPE CHALLENGE ──
+const recipeKeys = {
+  sushi: ['rice','salmon','tuna','cucumber','seaweed','ginger','soy bean','avocado','nori','wasabi'],
+  pizza: ['wheat flour','tomato','basil','garlic','oregano','olive oil','onion','mozzarella','yeast','salt'],
+  macedonia: ['strawberry','apple','orange','melon','lemon','watermelon','grapes','banana','kiwi','mint','pear','sugar']
+};
+
+function checkRecipe() {
+  let totalPts = 0;
+  let html = '';
+  ['sushi','pizza','macedonia'].forEach(dish => {
+    const val = document.getElementById(dish+'-ans').value.toLowerCase();
+    const found = recipeKeys[dish].filter(w => val.includes(w));
+    const pts = Math.min(found.length, 5);
+    totalPts += pts;
+    const missed = recipeKeys[dish].filter(w => !val.includes(w));
+    const dishLabel = dish === 'sushi' ? '🍣 Sushi' : dish === 'pizza' ? '🍕 Pizza' : '🍓 Fruit salad';
+    html += `<b>${dishLabel}</b>: ${pts}/5 pts — you used: ${found.length > 0 ? found.join(', ') : 'none recognized'}. `;
+    if(missed.length > 0) html += `Could also include: ${missed.slice(0,4).join(', ')}.`;
+    html += '<br>';
+  });
+  scores.recipe = Math.min(Math.round(totalPts * 25/15), 25);
+  const f = document.getElementById('recipe-feedback');
+  f.innerHTML = html + `<br><strong>Your score: ${scores.recipe}/25 points</strong>`;
+  f.className = 'feedback show neutral';
+  refreshScore();
+}
+
+// ── MYSTERY FOOD ──
+const mysteryData = [
+  { clue:"I am orange and crunchy. I grow underground. Rabbits love me.", answer:"carrot" },
+  { clue:"I am green on the outside and bright red on the inside. I'm full of seeds and perfect for hot summer days.", answer:"watermelon" },
+  { clue:"I am a small, light-brown root. I taste spicy and warm. People use me in sushi and Asian food.", answer:"ginger" },
+  { clue:"I am a long purple vegetable. Americans call me 'eggplant'.", answer:"aubergine" },
+  { clue:"I am a yellow tropical fruit. I am long and curved. Monkeys love me!", answer:"banana" },
+  { clue:"I am a large pink fish. I am very popular for sushi and often smoked for breakfast.", answer:"salmon" },
+  { clue:"I am a sea creature with eight long arms. I live on the bottom of the ocean.", answer:"octopus" },
+  { clue:"I am a fresh green herb. I smell very fresh and cool. People put me in mojito drinks.", answer:"mint" },
+  { clue:"I am a very expensive red spice. I come from a flower. I give paella its golden colour.", answer:"saffron" },
+  { clue:"I am small, round and purple or green. I grow in bunches on a vine. People make wine from me.", answer:"grapes" },
+];
+
+function buildMystery() {
+  const c = document.getElementById('mystery-container');
+  c.innerHTML = '';
+  mysteryData.forEach((item, i) => {
+    c.innerHTML += `<div class="card" id="mys-card-${i}">
+      <div class="clue-box">"${item.clue}"</div>
+      <input type="text" class="answer-input" id="mys-${i}" placeholder="I am a/an ...">
+    </div>`;
+  });
+}
+
+function checkMystery() {
+  let pts = 0;
+  mysteryData.forEach((item, i) => {
+    const inp = document.getElementById('mys-' + i);
+    const val = inp.value.trim().toLowerCase();
+    inp.classList.remove('correct-input','wrong-input');
+    const card = document.getElementById('mys-card-' + i);
+    const old = card.querySelector('.correction');
+    if(old) old.remove();
+    if(val === item.answer || val.includes(item.answer)) {
+      pts++;
+      inp.classList.add('correct-input');
+    } else {
+      inp.classList.add('wrong-input');
+      const corr = document.createElement('div');
+      corr.className = 'correction';
+      corr.textContent = '→ ' + item.answer;
+      card.appendChild(corr);
+    }
+  });
+  const scaled = Math.round(pts * 30 / mysteryData.length);
+  scores.mystery = scaled;
+  showFeedback('mystery-feedback', pts, mysteryData.length, scaled, 30);
+  refreshScore();
+}
+
+function resetMystery() {
+  scores.mystery = 0;
+  buildMystery();
+  const f = document.getElementById('mystery-feedback');
+  f.classList.remove('show','good','bad','neutral');
+  refreshScore();
+}
+
+buildMystery();
+
+// ── HELPERS ──
+function showFeedback(id, correct, total, pts, maxPts) {
+  const f = document.getElementById(id);
+  f.classList.remove('good','bad','neutral');
+  const pct = correct / total;
+  if(pts === undefined) {
+    f.innerHTML = `You got ${correct}/${total}. ${pct >= 0.7 ? '🎉 Great work!' : 'Review the corrections above.'}`;
+    f.classList.add('show', pct >= 0.7 ? 'good' : 'bad');
+  } else {
+    f.innerHTML = `${correct}/${total} correct → <strong>${pts}/${maxPts} points</strong>. ${pct >= 0.7 ? '🎉 Great work!' : 'Review the corrections above.'}`;
+    f.classList.add('show', pct >= 0.7 ? 'good' : 'bad');
+  }
+}
+
+function resetAll() {
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  resetTF(); resetSort(); resetFill(); resetMystery();
+  ['sushi-ans','pizza-ans','macedonia-ans'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('recipe-feedback').classList.remove('show','good','bad','neutral');
+  refreshScore();
+}
+
+refreshScore();
+</script>
+</body>
+</html>
+
